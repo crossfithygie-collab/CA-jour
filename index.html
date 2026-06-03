@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA du jour — Hygie</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf8f4;
+    --white: #ffffff;
+    --sand: #f0ece4;
+    --border: #e4ddd3;
+    --text: #1a1612;
+    --muted: #9e9488;
+    --accent: #c84b2f;
+    --accent-light: #fdf0ed;
+    --green: #2d7a4f;
+    --green-bg: #edf7f2;
+    --red: #c84b2f;
+    --red-bg: #fdf0ed;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 20px 14px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .header-row { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-family: 'DM Serif Display', serif; font-size: 20px; }
+  .brand span { color: var(--accent); }
+  .date-pill {
+    background: var(--sand); border: 1px solid var(--border);
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 11px; font-weight: 500; color: var(--muted);
+  }
+  .main { padding: 18px 16px 0; max-width: 480px; margin: 0 auto; }
+
+  .hero {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px 22px; margin-bottom: 12px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 140px; height: 140px;
+    background: radial-gradient(circle, #fde8e3 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label { font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .hero-value { font-family: 'DM Serif Display', serif; font-size: 44px; letter-spacing: -1px; line-height: 1; }
+  .hero-value .unit { font-size: 24px; color: var(--muted); margin-left: 2px; }
+  .hero-meta { margin-top: 10px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .hero-sub { font-size: 12px; color: var(--muted); }
+  .vs-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  }
+  .vs-badge.up { background: var(--green-bg); color: var(--green); }
+  .vs-badge.down { background: var(--red-bg); color: var(--red); }
+  .vs-badge.neutral { background: var(--sand); color: var(--muted); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px;
+  }
+  .card-label { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .card-value { font-family: 'DM Serif Display', serif; font-size: 22px; letter-spacing: -0.5px; }
+  .card-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  .section { background: var(--white); border: 1px solid var(--border); border-radius: 20px; margin-bottom: 12px; overflow: hidden; }
+  .section-head {
+    padding: 14px 18px 12px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .section-title { font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+  .section-count { background: var(--sand); border-radius: 10px; padding: 2px 8px; font-size: 11px; font-weight: 600; color: var(--muted); }
+
+  .prod-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 18px; border-bottom: 1px solid var(--sand);
+  }
+  .prod-row:last-child { border-bottom: none; }
+  .prod-name { font-size: 13px; font-weight: 500; }
+  .prod-qty { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .prod-amount { font-family: 'DM Serif Display', serif; font-size: 17px; }
+  .prod-pct { font-size: 10px; color: var(--muted); text-align: right; margin-top: 1px; }
+  .bar-wrap { height: 3px; background: var(--sand); margin: 0 18px 12px; border-radius: 2px; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.5s ease; }
+
+  .n1-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 18px; border-bottom: 1px solid var(--sand); font-size: 13px;
+  }
+  .n1-row:last-child { border-bottom: none; }
+  .n1-label { color: var(--muted); }
+  .n1-value { font-weight: 600; }
+
+  .loading-wrap { padding: 48px 20px; text-align: center; color: var(--muted); font-size: 13px; }
+  .spin { display: inline-block; animation: spin 1s linear infinite; font-size: 24px; margin-bottom: 10px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .info-box {
+    background: #fffbe6; border: 1px solid #f0d060;
+    border-radius: 14px; padding: 14px 16px;
+    font-size: 12px; color: #7a6000; line-height: 1.6; margin-bottom: 12px;
+  }
+  .error-box {
+    background: var(--red-bg); border: 1px solid #f3c8be;
+    border-radius: 14px; padding: 14px 16px;
+    font-size: 12px; color: var(--red); line-height: 1.5; margin-bottom: 12px;
+  }
+  .empty { padding: 28px 20px; text-align: center; color: var(--muted); font-size: 13px; }
+
+  .btn {
+    display: block; width: 100%; padding: 14px;
+    background: var(--accent); color: white; border: none;
+    border-radius: 14px; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    letter-spacing: 0.5px; margin-bottom: 12px;
+    transition: opacity 0.2s;
+  }
+  .btn:active { opacity: 0.8; }
+  .btn:disabled { background: var(--sand); color: var(--muted); cursor: default; }
+
+  .sync-status {
+    text-align: center; font-size: 11px; color: var(--muted);
+    margin-bottom: 12px; min-height: 16px;
+  }
+  .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-right: 5px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div class="brand">Hygie<span>.</span></div>
+    <div class="date-pill" id="datePill">—</div>
+  </div>
+</header>
+
+<div class="main">
+  <div id="syncStatus" class="sync-status"></div>
+  <button class="btn" id="btnRefresh" onclick="triggerSync()">↺ Actualiser les données</button>
+  <div id="root"><div class="loading-wrap"><div class="spin">◌</div><br>Chargement…</div></div>
+</div>
+
+<script>
+// ── CONFIG ─────────────────────────────────────────────────────
+const REPO       = 'crossfithygie-collab/CA-jour';
+const DATA_URL   = 'https://raw.githubusercontent.com/' + REPO + '/main/data.json';
+const WORKFLOW   = 'fetch.yml';
+// Le token GitHub doit avoir les droits "actions:write" et "contents:read"
+// À remplacer par ton token (Settings > Developer settings > Personal access tokens)
+const GH_TOKEN   = 'REMPLACE_PAR_TON_TOKEN_GITHUB';
+// ───────────────────────────────────────────────────────────────
+
+const fmt = n => Number(n||0).toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
+
+function setStatus(msg, dot) {
+  document.getElementById('syncStatus').innerHTML = dot ? `<span class="dot"></span>${msg}` : msg;
+}
+
+async function triggerSync() {
+  const btn = document.getElementById('btnRefresh');
+  btn.disabled = true;
+  btn.textContent = '⏳ Synchronisation en cours…';
+  setStatus('Déclenchement du workflow GitHub…');
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${GH_TOKEN}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ ref: 'main' })
+    });
+
+    if (res.status === 204) {
+      setStatus('Workflow lancé — données prêtes dans ~40 secondes…');
+      // Attendre 45s puis recharger
+      let countdown = 45;
+      const iv = setInterval(() => {
+        countdown--;
+        btn.textContent = `⏳ Mise à jour dans ${countdown}s…`;
+        if (countdown <= 0) {
+          clearInterval(iv);
+          loadData();
+        }
+      }, 1000);
+    } else {
+      throw new Error('Status ' + res.status);
+    }
+  } catch(e) {
+    setStatus('Erreur déclenchement : ' + e.message);
+    btn.disabled = false;
+    btn.textContent = '↺ Actualiser les données';
+  }
+}
+
+async function loadData() {
+  const btn = document.getElementById('btnRefresh');
+  btn.disabled = false;
+  btn.textContent = '↺ Actualiser les données';
+
+  // Cache-bust pour forcer le rechargement du JSON
+  const url = DATA_URL + '?t=' + Date.now();
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('data.json introuvable — workflow pas encore lancé ?');
+    const d = await res.json();
+    renderData(d);
+    setStatus('Dernière mise à jour : ' + (d.updated_at || '—'), true);
+  } catch(e) {
+    document.getElementById('root').innerHTML = `
+      <div class="info-box">
+        <strong>Pas encore de données</strong><br>
+        Clique sur "Actualiser" pour déclencher la première synchronisation.<br><br>
+        ${e.message}
+      </div>`;
+  }
+}
+
+function renderData(d) {
+  const totalN  = d.ca_ttc     || 0;
+  const totalN1 = d.ca_ttc_n1  || 0;
+  const nbN     = d.nb_ventes  || 0;
+  const nbN1    = d.nb_ventes_n1 || 0;
+  const prods   = d.produits   || [];
+  const dateN1  = d.date_n1    || '—';
+
+  const diff = totalN1 > 0 ? ((totalN - totalN1) / totalN1 * 100) : null;
+
+  let badgeHtml = '';
+  if (diff !== null) {
+    const cls = diff >= 0 ? 'up' : 'down';
+    const arrow = diff >= 0 ? '▲' : '▼';
+    badgeHtml = `<span class="vs-badge ${cls}">${arrow} ${Math.abs(diff).toFixed(1)}% vs N-1</span>`;
+  } else {
+    badgeHtml = `<span class="vs-badge neutral">N-1 : aucune donnée</span>`;
+  }
+
+  document.getElementById('root').innerHTML = `
+
+    <div class="hero">
+      <div class="hero-label">CA TTC du jour</div>
+      <div class="hero-value">${totalN.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})}<span class="unit">€</span></div>
+      <div class="hero-meta">
+        <span class="hero-sub">${nbN} transaction${nbN>1?'s':''}</span>
+        ${badgeHtml}
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-label">CA HT estimé</div>
+        <div class="card-value">${(totalN/1.2).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})} €</div>
+        <div class="card-sub">÷ 1,2 TVA</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Panier moyen</div>
+        <div class="card-value">${nbN > 0 ? (totalN/nbN).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €' : '—'}</div>
+        <div class="card-sub">par ticket</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Comparaison N-1</div>
+        <div class="section-count">${dateN1}</div>
+      </div>
+      <div class="n1-row"><span class="n1-label">CA TTC N-1</span><span class="n1-value">${fmt(totalN1)}</span></div>
+      <div class="n1-row"><span class="n1-label">Transactions N-1</span><span class="n1-value">${nbN1}</span></div>
+      <div class="n1-row">
+        <span class="n1-label">Écart</span>
+        <span class="n1-value" style="color:${diff===null?'var(--muted)':diff>=0?'var(--green)':'var(--red)'}">
+          ${diff !== null ? (diff>=0?'+':'')+diff.toFixed(1)+'%' : '—'}
+        </span>
+      </div>
+      <div class="n1-row">
+        <span class="n1-label">Écart valeur</span>
+        <span class="n1-value">${diff!==null?(totalN-totalN1>=0?'+':'')+fmt(totalN-totalN1):'—'}</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Détail produits</div>
+        <div class="section-count">${prods.length}</div>
+      </div>
+      ${prods.length === 0
+        ? '<div class="empty">Aucune vente aujourd\'hui</div>'
+        : prods.map(p => {
+            const pct = totalN > 0 ? ((p.total/totalN)*100).toFixed(0) : 0;
+            return `
+              <div class="prod-row">
+                <div><div class="prod-name">${p.nom}</div><div class="prod-qty">× ${p.qty}</div></div>
+                <div style="text-align:right"><div class="prod-amount">${fmt(p.total)}</div><div class="prod-pct">${pct}%</div></div>
+              </div>
+              <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div>
+            `;
+          }).join('')
+      }
+    </div>
+  `;
+}
+
+// Init
+document.getElementById('datePill').textContent = new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+loadData();
+</script>
+</body>
+</html>
